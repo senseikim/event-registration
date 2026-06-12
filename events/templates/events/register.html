@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Event Registration</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .card-header .icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .card-header p {
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.95rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #1a1a2e;
+    }
+
+    .form-control:focus {
+      border-color: #0f3460;
+    }
+
+    .form-control.is-invalid {
+      border-color: #e74c3c;
+    }
+
+    .error-list {
+      list-style: none;
+      margin-top: 0.35rem;
+    }
+
+    .error-list li {
+      font-size: 0.8rem;
+      color: #e74c3c;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .error-list li::before {
+      content: "⚠";
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 0.25rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, #0f3460, #1a1a2e);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-submit:hover { opacity: 0.88; }
+
+    .security-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">🎟️</div>
+      <h1>Event Registration</h1>
+      <p>Fill in the details below to secure your spot</p>
+    </div>
+
+    <!-- CSRF Token Protection (Part 6 requirement) -->
+    <form method="POST" novalidate>
+      {% csrf_token %}
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+        <input
+          type="text"
+          name="{{ form.full_name.html_name }}"
+          id="{{ form.full_name.id_for_label }}"
+          value="{{ form.full_name.value|default:'' }}"
+          class="form-control {% if form.full_name.errors %}is-invalid{% endif %}"
+          placeholder="Enter your full name"
+        />
+        {% if form.full_name.errors %}
+          <ul class="error-list">
+            {% for error in form.full_name.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="hint">Must be at least 5 characters.</p>
+        {% endif %}
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email Address</label>
+        <input
+          type="email"
+          name="{{ form.email.html_name }}"
+          id="{{ form.email.id_for_label }}"
+          value="{{ form.email.value|default:'' }}"
+          class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+          placeholder="youremail@gmail.com"
+        />
+        {% if form.email.errors %}
+          <ul class="error-list">
+            {% for error in form.email.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="hint">Must end with @gmail.com.</p>
+        {% endif %}
+      </div>
+
+      <!-- Age -->
+      <div class="form-group">
+        <label for="{{ form.age.id_for_label }}">Age</label>
+        <input
+          type="number"
+          name="{{ form.age.html_name }}"
+          id="{{ form.age.id_for_label }}"
+          value="{{ form.age.value|default:'' }}"
+          class="form-control {% if form.age.errors %}is-invalid{% endif %}"
+          placeholder="Enter your age"
+          min="0"
+        />
+        {% if form.age.errors %}
+          <ul class="error-list">
+            {% for error in form.age.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="hint">You must be 18 or older to register.</p>
+        {% endif %}
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        <input
+          type="password"
+          name="{{ form.password.html_name }}"
+          id="{{ form.password.id_for_label }}"
+          class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+          placeholder="Enter password (min. 8 characters)"
+        />
+        {% if form.password.errors %}
+          <ul class="error-list">
+            {% for error in form.password.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="hint">Must be at least 8 characters.</p>
+        {% endif %}
+      </div>
+
+      <!-- Submit Button (Part 6 requirement) -->
+      <button type="submit" class="btn-submit">Register Now</button>
+    </form>
+
+    <p class="security-note">🔒 Your information is protected with CSRF security</p>
+  </div>
+
+</body>
+</html>
